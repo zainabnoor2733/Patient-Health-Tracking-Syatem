@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack Pro | Advanced Patient Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .glass-sidebar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .nav-link.active { background-color: #3b82f6; color: white; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3); }
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col md:flex-row">
+
+    <div id="login-overlay" class="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-10 space-y-8">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 rotate-12">
+                    <i class="fas fa-heartbeat text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-slate-900">HealthTrack Pro</h1>
+                <p class="text-slate-500 mt-2">Enterprise Patient Management System</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" value="admin@hospital.com" class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" placeholder="Username">
+                <input type="password" value="password" class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password">
+                <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-95">
+                    Access System
+                </button>
+            </div>
+            <p class="text-center text-xs text-slate-400">Restricted Access - Authorized Clinicians Only</p>
+        </div>
+    </div>
+
+    <aside id="sidebar" class="hidden md:flex flex-col w-72 glass-sidebar border-r border-slate-200 h-full z-50">
+        <div class="p-8">
+            <div class="flex items-center space-x-3 text-blue-600">
+                <i class="fas fa-hand-holding-medical text-3xl"></i>
+                <span class="text-xl font-extrabold tracking-tight text-slate-800">HealthTrack</span>
+            </div>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scrollbar">
+            <p class="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Main Menu</p>
+            <button onclick="navigate('dashboard')" id="btn-dashboard" class="nav-link active w-full flex items-center px-4 py-3.5 rounded-xl transition-all">
+                <i class="fas fa-chart-pie w-8 text-lg"></i><span class="font-semibold">Dashboard</span>
+            </button>
+            <button onclick="navigate('patient-list')" id="btn-patient-list" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition-all">
+                <i class="fas fa-user-injured w-8 text-lg"></i><span class="font-semibold">Patient Records</span>
+            </button>
+            <button onclick="navigate('notifications')" id="btn-notifications" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition-all relative">
+                <i class="fas fa-bell w-8 text-lg"></i><span class="font-semibold">Alert Center</span>
+                <span id="alert-badge" class="absolute right-4 bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full hidden">0</span>
+            </button>
+
+            <p class="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-8 mb-2">Medical Analytics</p>
+            <button onclick="navigate('vitals-hub')" id="btn-vitals-hub" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition-all">
+                <i class="fas fa-wave-square w-8 text-lg"></i><span class="font-semibold">Real-time Vitals</span>
+            </button>
+            <button onclick="navigate('history')" id="btn-history" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition-all">
+                <i class="fas fa-folder-medical w-8 text-lg"></i><span class="font-semibold">Health History</span>
+            </button>
+        </nav>
+
+        <div class="p-6 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl p-4 flex items-center space-x-3">
+                <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=3b82f6&color=fff" class="w-10 h-10 rounded-full ring-2 ring-white">
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold truncate">Dr. Sarah Johnson</p>
+                    <p class="text-[10px] text-slate-500 font-medium">Head of Cardiology</p>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full mt-4 text-left px-4 py-2 text-red-500 text-sm font-bold hover:bg-red-50 rounded-lg transition-colors">
+                <i class="fas fa-sign-out-alt mr-2"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <main id="main-area" class="hidden flex-1 h-screen overflow-y-auto custom-scrollbar relative">
+        
+        <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 py-4 flex justify-between items-center">
+            <div>
+                <h2 id="page-title" class="text-xl font-bold text-slate-800">System Dashboard</h2>
+                <p class="text-xs text-slate-500 font-medium" id="header-date"></p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex bg-slate-100 rounded-full px-4 py-2 items-center space-x-2 border border-slate-200">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-bold text-slate-600 uppercase">Server: Online</span>
+                </div>
+            </div>
+        </header>
+
+        <section id="page-dashboard" class="page-section active p-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-4"><i class="fas fa-users"></i></div>
+                    <p class="text-slate-500 text-sm font-semibold">Total Patients</p>
+                    <h3 class="text-3xl font-extrabold mt-1" id="dash-total-patients">200</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-4"><i class="fas fa-exclamation-triangle"></i></div>
+                    <p class="text-slate-500 text-sm font-semibold">Critical Alerts</p>
+                    <h3 class="text-3xl font-extrabold mt-1 text-rose-600" id="dash-critical-count">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-4"><i class="fas fa-bed"></i></div>
+                    <p class="text-slate-500 text-sm font-semibold">Scheduled Today</p>
+                    <h3 class="text-3xl font-extrabold mt-1">14</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-4"><i class="fas fa-vial"></i></div>
+                    <p class="text-slate-500 text-sm font-semibold">Pending Labs</p>
+                    <h3 class="text-3xl font-extrabold mt-1">28</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-bold text-slate-800">Clinical Admission Trends</h4>
+                        <select class="bg-slate-50 border-none text-xs font-bold rounded-lg px-3 py-2 outline-none">
+                            <option>Last 7 Days</option>
+                            <option>Last 30 Days</option>
+                        </select>
+                    </div>
+                    <div class="h-64"><canvas id="mainChart"></canvas></div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <h4 class="font-bold text-slate-800 mb-6">Recent Critical Vitals</h4>
+                    <div id="dash-alert-list" class="space-y-4 flex-1 overflow-y-auto custom-scrollbar pr-2">
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-patient-list" class="page-section p-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold">Patient Directory</h2>
+                    <p class="text-slate-500 text-sm">Managing 200 high-fidelity patient records</p>
+                </div>
+                <div class="flex space-x-3 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-80">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-input" onkeyup="filterPatients()" class="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="Search by ID or Name...">
+                    </div>
+                    <button class="bg-white border border-slate-200 p-3.5 rounded-2xl text-slate-600 hover:bg-slate-50"><i class="fas fa-filter"></i></button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50/50 border-b border-slate-100">
+                            <th class="px-8 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest">Patient Details</th>
+                            <th class="px-8 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest">Vitals</th>
+                            <th class="px-8 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest">Activity</th>
+                            <th class="px-8 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest">Risk Level</th>
+                            <th class="px-8 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patient-table-body" class="divide-y divide-slate-100">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="page-profile" class="page-section p-8">
+            <button onclick="navigate('patient-list')" class="mb-6 flex items-center text-blue-600 font-bold hover:translate-x-[-4px] transition-transform">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Directory
+            </button>
+            <div id="profile-render-area">
+                </div>
+        </section>
+
+        <section id="page-notifications" class="page-section p-8">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold">Alert Center</h2>
+                    <button onclick="clearAlerts()" class="text-sm font-bold text-slate-400 hover:text-blue-600">Mark all as read</button>
+                </div>
+                <div id="notifications-list" class="space-y-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="page-vitals-hub" class="page-section p-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Real-time Vitals Monitoring</h2>
+                <div class="flex space-x-2">
+                    <span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded-full">LIVE STREAMING</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-3xl border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-6">Heart Rate Variability (BPM)</h4>
+                    <div class="h-64"><canvas id="hrChart"></canvas></div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-6">Blood Pressure Analytics</h4>
+                    <div class="h-64"><canvas id="bpChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-history" class="page-section p-8">
+            <h2 class="text-2xl font-bold mb-8">Longitudinal Health History</h2>
+            <div id="history-timeline" class="max-w-3xl mx-auto space-y-12 relative before:absolute before:inset-0 before:ml-5 before:w-0.5 before:-translate-x-px before:bg-gradient-to-b before:from-blue-500 before:via-slate-200 before:to-slate-200">
+                </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA LAYER ---
+        const patients = [
+            {"User_ID": "USR_10000", "Age": 80, "Gender": "Male", "Blood_Type": "O+", "BMI": 22.1, "Systolic_BP": 133, "Diastolic_BP": 76, "Resting_HR": 67, "Oxygen_Saturation": 98, "Steps": 16868, "Sleep": 8.0, "Stress": 5, "Temperature": 36.6, "Sugar": 132, "Cholesterol": 175},
+            {"User_ID": "USR_10001", "Age": 22, "Gender": "Male", "Blood_Type": "AB+", "BMI": 21.7, "Systolic_BP": 138, "Diastolic_BP": 95, "Resting_HR": 93, "Oxygen_Saturation": 95, "Steps": 10607, "Sleep": 9.2, "Stress": 8, "Temperature": 37.3, "Sugar": 84, "Cholesterol": 188},
+            {"User_ID": "USR_10002", "Age": 49, "Gender": "Female", "Blood_Type": "A+", "BMI": 32.6, "Systolic_BP": 115, "Diastolic_BP": 81, "Resting_HR": 87, "Oxygen_Saturation": 100, "Steps": 10172, "Sleep": 9.4, "Stress": 3, "Temperature": 37.1, "Sugar": 131, "Cholesterol": 208},
+            {"User_ID": "USR_10003", "Age": 47, "Gender": "Female", "Blood_Type": "A+", "BMI": 31.6, "Systolic_BP": 136, "Diastolic_BP": 88, "Resting_HR": 94, "Oxygen_Saturation": 95, "Steps": 1273, "Sleep": 8.3, "Stress": 6, "Temperature": 36.2, "Sugar": 94, "Cholesterol": 155},
+            {"User_ID": "USR_10004", "Age": 58, "Gender": "Female", "Blood_Type": "O-", "BMI": 38.8, "Systolic_BP": 112, "Diastolic_BP": 83, "Resting_HR": 95, "Oxygen_Saturation": 97, "Steps": 8097, "Sleep": 6.7, "Stress": 10, "Temperature": 37.7, "Sugar": 113, "Cholesterol": 248},
+            {"User_ID": "USR_10005", "Age": 33, "Gender": "Female", "Blood_Type": "O-", "BMI": 31.0, "Systolic_BP": 135, "Diastolic_BP": 84, "Resting_HR": 82, "Oxygen_Saturation": 97, "Steps": 7680, "Sleep": 4.2, "Stress": 10, "Temperature": 37.1, "Sugar": 139, "Cholesterol": 271},
+            {"User_ID": "USR_10006", "Age": 73, "Gender": "Female", "Blood_Type": "A-", "BMI": 27.3, "Systolic_BP": 158, "Diastolic_BP": 76, "Resting_HR": 95, "Oxygen_Saturation": 98, "Steps": 4917, "Sleep": 6.7, "Stress": 5, "Temperature": 36.3, "Sugar": 150, "Cholesterol": 275},
+            {"User_ID": "USR_10007", "Age": 34, "Gender": "Female", "Blood_Type": "AB+", "BMI": 36.7, "Systolic_BP": 158, "Diastolic_BP": 93, "Resting_HR": 61, "Oxygen_Saturation": 95, "Steps": 15796, "Sleep": 7.5, "Stress": 5, "Temperature": 37.5, "Sugar": 133, "Cholesterol": 207},
+            {"User_ID": "USR_10008", "Age": 69, "Gender": "Female", "Blood_Type": "O+", "BMI": 22.3, "Systolic_BP": 126, "Diastolic_BP": 81, "Resting_HR": 90, "Oxygen_Saturation": 100, "Steps": 17156, "Sleep": 9.5, "Stress": 2, "Temperature": 36.6, "Sugar": 141, "Cholesterol": 199},
+            {"User_ID": "USR_10009", "Age": 51, "Gender": "Male", "Blood_Type": "B-", "BMI": 27.1, "Systolic_BP": 157, "Diastolic_BP": 96, "Resting_HR": 70, "Oxygen_Saturation": 96, "Steps": 17593, "Sleep": 8.0, "Stress": 8, "Temperature": 36.8, "Sugar": 126, "Cholesterol": 201}
+        ];
+
+        // Populate more patients dynamically to reach 200 for testing
+        for(let i=10; i<200; i++) {
+            const base = patients[i%10];
+            patients.push({...base, User_ID: `USR_10${i}`, Age: Math.floor(Math.random() * 60) + 20});
+        }
+
+        // --- CORE ENGINE ---
+        function handleLogin() {
+            document.getElementById('login-overlay').classList.add('hidden');
+            document.getElementById('sidebar').classList.remove('hidden');
+            document.getElementById('sidebar').classList.add('flex');
+            document.getElementById('main-area').classList.remove('hidden');
+            initApp();
+        }
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active', 'bg-blue-600', 'text-white'));
+            const activeBtn = document.getElementById('btn-' + pageId);
+            if(activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('text-slate-500');
+            }
+
+            document.getElementById('page-title').innerText = pageId.charAt(0).toUpperCase() + pageId.slice(1).replace('-', ' ');
+            if(pageId === 'vitals-hub') initVitalsCharts();
+            if(pageId === 'history') renderHistory();
+        }
+
+        function initApp() {
+            document.getElementById('header-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            renderPatientTable(patients);
+            updateGlobalStats();
+            initMainDashboardChart();
+        }
+
+        function updateGlobalStats() {
+            const criticals = patients.filter(p => p.Systolic_BP > 140 || p.Oxygen_Saturation < 96);
+            document.getElementById('dash-critical-count').innerText = criticals.length;
+            document.getElementById('alert-badge').innerText = criticals.length;
+            document.getElementById('alert-badge').classList.toggle('hidden', criticals.length === 0);
+            
+            // Populate Dash Alert Sidebar
+            const dashAlertList = document.getElementById('dash-alert-list');
+            dashAlertList.innerHTML = criticals.slice(0, 5).map(p => `
+                <div class="p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-rose-600 uppercase">Critical BP</span>
+                        <span class="text-[10px] text-slate-400">Just Now</span>
+                    </div>
+                    <p class="text-xs font-bold mt-1">${p.User_ID}</p>
+                    <p class="text-[10px] text-rose-500">Reading: ${p.Systolic_BP}/${p.Diastolic_BP} mmHg</p>
+                </div>
+            `).join('');
+
+            // Populate Notification Page
+            const notifList = document.getElementById('notifications-list');
+            notifList.innerHTML = criticals.map(p => `
+                <div class="bg-white p-6 rounded-2xl border-l-4 border-rose-500 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fas fa-heart-crack"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">Critical Blood Pressure Detected</p>
+                            <p class="text-sm text-slate-500">Patient <b>${p.User_ID}</b> recorded a BP of ${p.Systolic_BP}/${p.Diastolic_BP}. Immediate intervention may be required.</p>
+                        </div>
+                    </div>
+                    <button onclick="viewProfile('${p.User_ID}')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition-colors">Review Record</button>
+                </div>
+            `).join('');
+        }
+
+        // --- LIST VIEW ---
+        function renderPatientTable(data) {
+            const body = document.getElementById('patient-table-body');
+            body.innerHTML = data.map(p => {
+                const isCritical = p.Systolic_BP > 140 || p.Oxygen_Saturation < 96;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors group">
+                        <td class="px-8 py-5">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500 text-xs">
+                                    ${p.User_ID.slice(-2)}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">${p.User_ID}</p>
+                                    <p class="text-[11px] text-slate-500 font-medium">${p.Age}yrs • ${p.Gender}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <div class="flex space-x-4">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">BP</p>
+                                    <p class="text-xs font-bold ${p.Systolic_BP > 140 ? 'text-rose-600' : 'text-slate-700'}">${p.Systolic_BP}/${p.Diastolic_BP}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">SpO2</p>
+                                    <p class="text-xs font-bold ${p.Oxygen_Saturation < 96 ? 'text-rose-600' : 'text-slate-700'}">${p.Oxygen_Saturation}%</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <div class="w-24">
+                                <div class="flex justify-between text-[10px] mb-1 font-bold"><span class="text-slate-400">STEPS</span> <span class="text-blue-600">${(p.Steps/1000).toFixed(1)}k</span></div>
+                                <div class="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+                                    <div class="bg-blue-500 h-full" style="width: ${(p.Steps/20000)*100}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold ${isCritical ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}">
+                                ${isCritical ? 'HIGH RISK' : 'STABLE'}
+                            </span>
+                        </td>
+                        <td class="px-8 py-5 text-center">
+                            <button onclick="viewProfile('${p.User_ID}')" class="opacity-0 group-hover:opacity-100 bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-xs font-bold transition-all">View Profile</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterPatients() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const filtered = patients.filter(p => p.User_ID.toLowerCase().includes(q));
+            renderPatientTable(filtered);
+        }
+
+        // --- PROFILE VIEW ---
+        function viewProfile(id) {
+            const p = patients.find(x => x.User_ID === id);
+            const container = document.getElementById('profile-render-area');
+            navigate('profile');
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm text-center">
+                            <div class="w-24 h-24 bg-gradient-to-tr from-blue-600 to-indigo-400 rounded-3xl mx-auto mb-6 flex items-center justify-center text-white text-3xl font-bold shadow-lg shadow-blue-100">
+                                ${p.User_ID.charAt(0)}${p.User_ID.slice(-1)}
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-800">${p.User_ID}</h3>
+                            <p class="text-slate-500 text-sm font-medium">DOB: 12 July 19${100-p.Age}</p>
+                            <div class="mt-6 flex justify-center space-x-2">
+                                <span class="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-600">${p.Blood_Type}</span>
+                                <span class="px-3 py-1 bg-blue-50 rounded-lg text-xs font-bold text-blue-600">ID: #${p.User_ID.split('_')[1]}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-xs text-slate-400 uppercase tracking-widest mb-4">Core Biometrics</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">BMI</span> <span class="font-bold">${p.BMI}</span></div>
+                                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">Weight</span> <span class="font-bold">72.4 kg</span></div>
+                                <div class="flex justify-between items-center"><span class="text-sm text-slate-500">Temperature</span> <span class="font-bold">${p.Temperature}°C</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-blue-600 p-6 rounded-3xl text-white shadow-xl shadow-blue-100">
+                                <div class="flex justify-between items-center mb-4"><i class="fas fa-heart text-blue-200"></i> <span class="text-[10px] font-bold opacity-60">HEART RATE</span></div>
+                                <h2 class="text-4xl font-extrabold">${p.Resting_HR} <small class="text-sm font-normal opacity-70">BPM</small></h2>
+                                <p class="text-[10px] mt-2 font-medium">Normal Resting Range (60-100)</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200">
+                                <div class="flex justify-between items-center mb-4"><i class="fas fa-droplet text-rose-500"></i> <span class="text-[10px] font-bold text-slate-400">BLOOD PRESSURE</span></div>
+                                <h2 class="text-4xl font-extrabold text-slate-800">${p.Systolic_BP}/${p.Diastolic_BP} <small class="text-sm font-normal opacity-40">mmHg</small></h2>
+                                <p class="text-[10px] mt-2 font-medium text-slate-500">Status: ${p.Systolic_BP > 140 ? 'Stage 1 Hypertension' : 'Healthy'}</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200">
+                                <div class="flex justify-between items-center mb-4"><i class="fas fa-wind text-emerald-500"></i> <span class="text-[10px] font-bold text-slate-400">SPO2 LEVELS</span></div>
+                                <h2 class="text-4xl font-extrabold text-slate-800">${p.Oxygen_Saturation}%</h2>
+                                <p class="text-[10px] mt-2 font-medium text-emerald-600">Oxygenation: Optimal</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-6">Lifestyle Analytics (Weekly)</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                                <div><p class="text-2xl font-bold">${p.Sleep}h</p><p class="text-[10px] text-slate-400 font-bold uppercase">Sleep Dur.</p></div>
+                                <div><p class="text-2xl font-bold">${p.Stress}/10</p><p class="text-[10px] text-slate-400 font-bold uppercase">Stress Lvl</p></div>
+                                <div><p class="text-2xl font-bold">${p.Sugar}</p><p class="text-[10px] text-slate-400 font-bold uppercase">Glucose</p></div>
+                                <div><p class="text-2xl font-bold">${p.Cholesterol}</p><p class="text-[10px] text-slate-400 font-bold uppercase">Cholesterol</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- CHARTS LAYER ---
+        function initMainDashboardChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'New Admissions',
+                        data: [12, 19, 15, 25, 32, 20, 24],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 4,
+                        pointRadius: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+            });
+        }
+
+        function initVitalsCharts() {
+            const hrCtx = document.getElementById('hrChart').getContext('2d');
+            new Chart(hrCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 12}, (_, i) => `${i*5}m ago`),
+                    datasets: [{ label: 'BPM', data: [72, 75, 71, 80, 85, 82, 74, 70, 72, 76, 78, 75], borderColor: '#3b82f6', tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const bpCtx = document.getElementById('bpChart').getContext('2d');
+            new Chart(bpCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                    datasets: [
+                        { label: 'Systolic', data: [120, 122, 118, 125, 121], backgroundColor: '#fb7185' },
+                        { label: 'Diastolic', data: [80, 82, 79, 85, 81], backgroundColor: '#94a3b8' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function renderHistory() {
+            const timeline = document.getElementById('history-timeline');
+            timeline.innerHTML = [
+                { date: 'Dec 15, 2025', title: 'Routine Cardiology Checkup', doc: 'Dr. Sarah Johnson', note: 'Patient shows stable heart rate. Medication Metoprolol 25mg continued.' },
+                { date: 'Oct 02, 2025', title: 'Annual Blood Work', doc: 'Pathology Lab B', note: 'HbA1c levels slightly elevated (6.1%). Recommended diet modification.' },
+                { date: 'July 14, 2025', title: 'Emergency Department Visit', doc: 'Dr. Mike Ross', note: 'Admitted for acute shortness of breath. SpO2 was 91% at entry.' }
+            ].map(item => `
+                <div class="relative pl-12 group">
+                    <div class="absolute left-0 mt-1 w-10 h-10 bg-white border-2 border-blue-500 rounded-full flex items-center justify-center z-10 group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                        <i class="fas fa-calendar-check text-xs"></i>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <span class="text-[10px] font-bold text-blue-600 uppercase">${item.date}</span>
+                        <h4 class="text-lg font-bold text-slate-800 mt-1">${item.title}</h4>
+                        <p class="text-sm text-slate-500 mt-2">${item.note}</p>
+                        <div class="mt-4 pt-4 border-t border-slate-50 flex items-center text-xs text-slate-400">
+                            <i class="fas fa-user-md mr-2"></i> Attending: <span class="ml-1 font-bold text-slate-600">${item.doc}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
